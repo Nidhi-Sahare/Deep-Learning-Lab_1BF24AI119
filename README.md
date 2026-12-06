@@ -15,4 +15,3 @@ Install dependencies with `pip install -r requirements.txt`. Run each program fr
 | Program 5 | NumPy RNN, BPTT, gradient check, MFCC spoken digits |
 | Program 6 | RNN/LSTM/GRU memory and sentiment experiments |
 
-Output values depend on versions, device, random seed and dataset availability. Demo results below were executed with CPU; they are not model benchmarks.
