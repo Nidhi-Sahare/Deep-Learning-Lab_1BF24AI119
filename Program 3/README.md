@@ -25,6 +25,6 @@ plain_and_residual_smoke_test=passed
 
 The output above is from a CPU smoke test. Full training metrics must be collected by running without `--demo`; no accuracy has been assumed.
 
-![Feature map and Grad-CAM demo](feature_gradcam_demo.png)
+The demo generates `feature_gradcam_demo.png` locally when run.
 
 The demo image comes from random input and untrained weights. Run the full experiment for learned features.
