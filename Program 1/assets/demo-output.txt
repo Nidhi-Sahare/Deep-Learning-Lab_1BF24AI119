@@ -1,0 +1,4 @@
+batch_size=20,weight=2.995,bias=0.985
+batch_size=1,weight=3.000,bias=1.000
+batch_size=5,weight=3.000,bias=1.000
+mlp_smoke_test=passed,output_shape=(64, 10)
