@@ -1,3 +1,0 @@
-saved=feature_gradcam_demo.png
-saved=feature_gradcam_demo.png
-plain_and_residual_smoke_test=passed

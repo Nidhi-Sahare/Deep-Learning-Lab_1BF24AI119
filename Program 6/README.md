@@ -27,9 +27,3 @@ kind=GRU,masked_forward=passed,parameters=161858
 ```
 
 The output above is from a CPU smoke test. Full training metrics must be collected by running without `--demo`; no accuracy has been assumed.
-
-## Verified execution screenshots
-
-The image below captures the actual `python program.py --demo` output from a CPU-only GitHub Actions runner. These are smoke tests, **not full dataset training results**.
-
-![Program 6 demo terminal output](assets/demo-output.png)

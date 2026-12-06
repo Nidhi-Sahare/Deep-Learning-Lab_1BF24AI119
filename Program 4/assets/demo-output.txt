@@ -1,4 +1,0 @@
-model=mean,parameters=3460,shape=(4, 4)
-model=cnn,parameters=65604,shape=(4, 4)
-model=gated,parameters=69764,shape=(4, 4)
-noise_example=cSience tecnhology markest and sporst updtaes

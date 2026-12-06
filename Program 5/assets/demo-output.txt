@@ -1,3 +1,0 @@
-analytic_gradient=-0.02114821,numeric_gradient=-0.02114821,error=3.31e-12
-loss_before= 0.69524
-loss_after= 0.1351
