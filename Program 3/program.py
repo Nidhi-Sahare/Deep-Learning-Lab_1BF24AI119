@@ -82,7 +82,7 @@ def explain(model,x,name):
         output.retain_grad()
     handle=target.register_forward_hook(save_features)
     model.eval()
-    logits=model(x)
+    logits=model(x.detach().requires_grad_(True))
     logits[0,logits.argmax(1).item()].backward()
     maps=store['features'].detach()[0]
     grads=store['features'].grad.detach()[0]

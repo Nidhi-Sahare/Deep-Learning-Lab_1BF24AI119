@@ -1,17 +1,14 @@
-# Deep Learning Lab
+## Question
 
-Self learning lab programs for continuous evaluation.
+| Program | Experiment |
+| --- | --- |
+| 1 | Gradient descent and MLP on Fashion-MNIST |
+| 2 | NumPy convolution and CIFAR-10 CNN |
+| 3 | Residual connections, transfer learning and Grad-CAM |
+| 4 | Multi-kernel 1D CNN for AG News |
+| 5 | NumPy RNN and backpropagation through time on spoken digits |
+| 6 | SimpleRNN, LSTM and GRU on memory and IMDb sentiment tasks |
 
-Each folder contains `program.py` and a short README with the aim, commands, and verified demo output.
+## Output
 
-Install dependencies with `pip install -r requirements.txt`. Run each program from its own directory. `--demo` works without downloading the training datasets. Running without `--demo` starts the dataset experiments and can take longer on CPU.
-
-| Folder | Experiment |
-|---|---|
-| Program 1 | Gradient descent, MLP optimizers, regularization, early stopping |
-| Program 2 | Hugging Face Hub, NumPy convolution/pooling, CIFAR-10 CNN |
-| Program 3 | Residual CNN, augmentation, batch normalization, transfer learning, Grad-CAM |
-| Program 4 | AG News, multi-kernel CNN, gated convolution ablation |
-| Program 5 | NumPy RNN, BPTT, gradient check, MFCC spoken digits |
-| Program 6 | RNN/LSTM/GRU memory and sentiment experiments |
-
+[Program 1](Program%201/README.md) · [Program 2](Program%202/README.md) · [Program 3](Program%203/README.md) · [Program 4](Program%204/README.md) · [Program 5](Program%205/README.md) · [Program 6](Program%206/README.md)

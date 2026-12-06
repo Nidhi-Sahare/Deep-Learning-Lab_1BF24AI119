@@ -41,8 +41,8 @@ class CNN(nn.Module):
 def hub_info():
     from datasets import load_dataset
     from huggingface_hub import HfApi
-    dataset=load_dataset('cifar10',split='train[:5]')
-    card=HfApi().dataset_info('cifar10')
+    dataset=load_dataset('uoft-cs/cifar10',split='train[:5]')
+    card=HfApi().dataset_info('uoft-cs/cifar10')
     print('hub_dataset=',card.id,'sample_count=',len(dataset),'columns=',dataset.column_names)
     print('model_card_reference=https://huggingface.co/google/mobilenet_v2_1.0_224')
 

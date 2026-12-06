@@ -6,4 +6,8 @@ Compares plain and residual convolution blocks with batch normalization and augm
 
 ## Output
 
-![Feature map and Grad-CAM](feature_gradcam_demo.png)
+![Program 3 notebook output](output.png)
+
+![Frozen MobileNetV3 feature map and Grad-CAM](frozen_feature_gradcam.png)
+
+![Partially fine-tuned MobileNetV3 feature map and Grad-CAM](partial_feature_gradcam.png)

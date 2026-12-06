@@ -104,7 +104,7 @@ def main():
         print('noise_example='+corrupt('Science technology markets and sports updates',1))
         return
     from datasets import load_dataset
-    data=load_dataset('ag_news')
+    data=load_dataset('fancyzhx/ag_news')
     train=list(data['train'].shuffle(seed=42).select(range(4000)))
     test=list(data['test'].shuffle(seed=42).select(range(1000)))
     vocab=build_vocab(train)
