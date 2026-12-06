@@ -6,6 +6,8 @@ Compares a mean-pooled embedding classifier, multi-kernel convolution with sizes
 
 ## Output
 
-![Program 4 notebook output](output.png)
+![Program 4 Jupyter run screenshot](output.png)
 
-![AG News accuracy with clean and misspelled text](ag_news_accuracy.png)
+![Program 4 Jupyter plot screenshot](plot_output.png)
+
+[Accuracy with and without typos](ag_news_accuracy.png)

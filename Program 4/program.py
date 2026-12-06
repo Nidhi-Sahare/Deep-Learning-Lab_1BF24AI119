@@ -80,13 +80,41 @@ def experiment(mode,train,test,vocab,epochs):
             loss.backward()
             opt.step()
     model.eval()
+    accuracies=[]
     for noisy in (False,True):
         correct=total=0
         with torch.no_grad():
             for x,y in DataLoader(News(test,vocab,noise=noisy),batch_size=128):
                 correct+=(model(x).argmax(1)==y).sum().item()
                 total+=len(y)
-        print(f'model={mode},spelling_noise={noisy},accuracy={correct/total:.3f}')
+        accuracy=correct/total
+        accuracies.append(accuracy)
+        print(f'model={mode},spelling_noise={noisy},accuracy={accuracy:.3f}')
+    return accuracies
+
+
+def plot_accuracy(results):
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    modes = {'mean': 'Mean-pooled embeddings', 'cnn': 'Multi-kernel CNN', 'gated': 'Gated CNN'}
+    positions = np.arange(len(modes))
+    fig, ax = plt.subplots(figsize=(8, 4), layout='constrained')
+    for index, (offset,label) in enumerate(((-0.18,'Clean text'),(0.18,'With spelling noise'))):
+        values = [results[mode][index] for mode in modes]
+        bars = ax.bar(positions+offset, values, width=0.36, label=label)
+        ax.bar_label(bars, labels=[f'{value:.1%}' for value in values], padding=3)
+    ax.set_xticks(positions, modes.values())
+    ax.set(title='AG News accuracy with and without typos', ylabel='Test accuracy', ylim=(0,1.1))
+    ax.set_yticks([0,0.25,0.50,0.75,1])
+    ax.yaxis.set_major_formatter(PercentFormatter(1))
+    ax.set_axisbelow(True)
+    ax.grid(axis='y', alpha=0.25)
+    ax.legend(loc='upper left')
+    fig.savefig('ag_news_accuracy.png', dpi=130)
+    plt.close(fig)
+    print('saved=ag_news_accuracy.png')
 
 
 def main():
@@ -108,8 +136,9 @@ def main():
     train=list(data['train'].shuffle(seed=42).select(range(4000)))
     test=list(data['test'].shuffle(seed=42).select(range(1000)))
     vocab=build_vocab(train)
-    for mode in ('mean','cnn','gated'):
-        experiment(mode,train,test,vocab,args.epochs)
+    results = {mode: experiment(mode,train,test,vocab,args.epochs)
+               for mode in ('mean','cnn','gated')}
+    plot_accuracy(results)
 
 
 if __name__=='__main__':

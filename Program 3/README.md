@@ -6,10 +6,8 @@ Compares plain and residual convolution blocks with batch normalization and augm
 
 ## Output
 
-![Program 3 notebook output](output.png)
+![Program 3 Jupyter run screenshot](output.png)
 
-![Frozen MobileNetV3 feature map and Grad-CAM](frozen_feature_gradcam.png)
+![Program 3 Jupyter plot screenshot](plot_output.png)
 
-![Partially fine-tuned MobileNetV3 feature map and Grad-CAM](partial_feature_gradcam.png)
-
-![Plain and residual CNN accuracy and MobileNetV3 transfer results](cifar10_model_comparison.png)
+[Frozen feature map and Grad-CAM](frozen_feature_gradcam.png) · [Fine-tuned feature map and Grad-CAM](partial_feature_gradcam.png) · [Model comparison](cifar10_model_comparison.png)

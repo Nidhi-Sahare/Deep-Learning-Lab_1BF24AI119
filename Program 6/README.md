@@ -6,6 +6,8 @@ Compares three recurrent cells on a memory task, logs gradient norms and uses gr
 
 ## Output
 
-![Program 6 notebook output](output.png)
+![Program 6 Jupyter run screenshot](output.png)
 
-![Memory task accuracy and gradients, and IMDb accuracy, parameters and elapsed time](recurrent_model_benchmarks.png)
+![Program 6 Jupyter plot screenshot](plot_output.png)
+
+[Recurrent model benchmarks](recurrent_model_benchmarks.png)

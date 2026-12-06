@@ -55,6 +55,7 @@ def train(epochs=3,n=4000):
     test_set=Subset(datasets.CIFAR10('data',train=False,download=True,transform=transform),range(1000))
     model=CNN()
     optimizer=torch.optim.Adam(model.parameters(),lr=0.001)
+    accuracies=[]
     for epoch in range(epochs):
         model.train()
         for x,y in DataLoader(train_set,batch_size=64,shuffle=True):
@@ -68,7 +69,34 @@ def train(epochs=3,n=4000):
             for x,y in DataLoader(test_set,batch_size=128):
                 correct+=(model(x).argmax(1)==y).sum().item()
                 total+=len(y)
-        print(f'epoch={epoch+1},test_accuracy={correct/total:.3f}')
+        accuracy=correct/total
+        accuracies.append(accuracy)
+        print(f'epoch={epoch+1},test_accuracy={accuracy:.3f}')
+    return accuracies
+
+
+def plot_results(convolution,pooling,accuracies):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.5), layout='constrained')
+    for ax, title, values in zip(axes, ('Convolution','Max pooling'), (convolution,pooling)):
+        ax.imshow(values, cmap='Blues', vmin=0, vmax=20)
+        for (row,column), value in np.ndenumerate(values):
+            ax.text(column, row, f'{value:g}', ha='center', va='center',
+                    color='white' if value >= 13 else '#14273b')
+        ax.set_title(title)
+        ax.set_axis_off()
+    ax = axes[2]
+    epochs = range(1, len(accuracies)+1)
+    ax.plot(epochs, accuracies, marker='o')
+    ax.set(title='CNN test accuracy', xlabel='Epoch', xticks=list(epochs), ylim=(0,1))
+    ax.yaxis.set_major_formatter(PercentFormatter(1))
+    ax.grid(axis='y', alpha=0.25)
+    fig.suptitle('NumPy operations and CIFAR-10')
+    fig.savefig('cifar10_results.png', dpi=130)
+    plt.close(fig)
+    print('saved=cifar10_results.png')
 
 
 def main():
@@ -80,13 +108,17 @@ def main():
     kernel=np.ones((3,3))/9
     for size,stride,pad in [(3,1,0),(3,2,1),(2,1,0)]:
         print(f'kernel={size},stride={stride},padding={pad},shape={conv2d(image,np.ones((size,size)),stride,pad).shape}')
-    print('convolution=\n',conv2d(image,kernel))
-    print('maxpool=\n',maxpool(image))
+    convolution=conv2d(image,kernel)
+    pooling=maxpool(image)
+    print('convolution=\n',convolution)
+    print('maxpool=\n',pooling)
     assert CNN()(torch.randn(2,3,32,32)).shape==(2,10)
     print('cnn_smoke_test=passed')
     if not args.demo:
         hub_info()
-        train(args.epochs)
+        accuracies=train(args.epochs)
+        if accuracies:
+            plot_results(convolution,pooling,accuracies)
 
 
 if __name__=='__main__':

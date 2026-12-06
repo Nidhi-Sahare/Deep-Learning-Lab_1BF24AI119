@@ -47,7 +47,7 @@ class MLP(nn.Module):
         return self.head(x)
 
 
-def run_case(name,loaders,epochs=6,optimizer='adam',schedule=False,dropout=0,l2=0,residual=False,patience=2):
+def run_case(name,loaders,epochs=6,optimizer='adam',schedule=False,dropout=0,l2=0,residual=False,patience=2,history=None):
     model=MLP(dropout,residual)
     opt={'sgd':lambda:torch.optim.SGD(model.parameters(),lr=0.05,momentum=0.9),
          'adam':lambda:torch.optim.Adam(model.parameters(),lr=0.001),
@@ -76,7 +76,10 @@ def run_case(name,loaders,epochs=6,optimizer='adam',schedule=False,dropout=0,l2=
                 correct+=(output.argmax(1)==y).sum().item()
                 total+=len(y)
         val_loss/=total
-        print(f'{name},epoch={epoch+1},train_loss={train_loss/len(loaders[0].dataset):.4f},val_loss={val_loss:.4f},val_acc={correct/total:.3f}')
+        val_accuracy=correct/total
+        print(f'{name},epoch={epoch+1},train_loss={train_loss/len(loaders[0].dataset):.4f},val_loss={val_loss:.4f},val_acc={val_accuracy:.3f}')
+        if history is not None:
+            history.append((val_loss,val_accuracy))
         if val_loss<best-1e-4:
             best=val_loss
             best_state=copy.deepcopy(model.state_dict())
@@ -90,6 +93,42 @@ def run_case(name,loaders,epochs=6,optimizer='adam',schedule=False,dropout=0,l2=
             break
     model.load_state_dict(best_state)
     return model
+
+
+def plot_validation(histories):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    groups = {
+        'Optimizers and schedules': ('sgd_constant','sgd_scheduled','adam_constant','adam_scheduled','rmsprop'),
+        'Architecture and regularization': ('adam_constant','dropout','l2','residual','augmentation'),
+    }
+    labels = {
+        'sgd_constant': 'SGD', 'sgd_scheduled': 'SGD + schedule',
+        'adam_constant': 'Adam', 'adam_scheduled': 'Adam + schedule',
+        'rmsprop': 'RMSprop', 'dropout': 'Dropout', 'l2': 'L2',
+        'residual': 'Residual MLP', 'augmentation': 'Augmentation',
+    }
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True, sharey='row', layout='constrained')
+    for column, (title, cases) in enumerate(groups.items()):
+        for name in cases:
+            loss, accuracy = zip(*histories[name])
+            epochs = range(1, len(loss)+1)
+            axes[0,column].plot(epochs, accuracy, marker='o', label=labels[name])
+            axes[1,column].plot(epochs, loss, marker='o')
+        axes[0,column].set_title(title)
+        axes[0,column].legend(fontsize=8, ncols=2)
+        axes[0,column].yaxis.set_major_formatter(PercentFormatter(1))
+        axes[1,column].set_xlabel('Epoch')
+    axes[0,0].set_ylabel('Validation accuracy')
+    axes[1,0].set_ylabel('Validation loss')
+    for ax in axes.flat:
+        ax.grid(alpha=0.25)
+        ax.set_xticks(range(1, max(map(len, histories.values()))+1))
+    fig.suptitle('Fashion-MNIST validation curves')
+    fig.savefig('fashion_mnist_curves.png', dpi=130)
+    plt.close(fig)
+    print('saved=fashion_mnist_curves.png')
 
 
 def fashion_loaders(n=2400,batch=64,augment=False):
@@ -127,11 +166,15 @@ def main():
            ('dropout',dict(dropout=0.3)),
            ('l2',dict(l2=1e-5)),
            ('residual',dict(residual=True))]
+    histories = {}
     for name,config in cases:
         seed_all()
-        run_case(name,base,args.epochs,**config)
+        histories[name] = []
+        run_case(name,base,args.epochs,history=histories[name],**config)
     seed_all()
-    run_case('augmentation',fashion_loaders(augment=True),args.epochs)
+    histories['augmentation'] = []
+    run_case('augmentation',fashion_loaders(augment=True),args.epochs,history=histories['augmentation'])
+    plot_validation(histories)
 
 
 if __name__=='__main__':

@@ -54,7 +54,7 @@ def transfer_model(mode):
     return model
 
 
-def fit(model,training,testing,epochs=2):
+def fit(model,training,testing,epochs=2,history=None):
     opt=torch.optim.Adam((p for p in model.parameters() if p.requires_grad),lr=0.001)
     for epoch in range(epochs):
         model.train()
@@ -69,8 +69,37 @@ def fit(model,training,testing,epochs=2):
             for x,y in testing:
                 correct+=(model(x).argmax(1)==y).sum().item()
                 total+=len(y)
-        print(f'epoch={epoch+1},accuracy={correct/total:.3f}')
+        accuracy=correct/total
+        print(f'epoch={epoch+1},accuracy={accuracy:.3f}')
+        if history is not None:
+            history.append(accuracy)
     return model
+
+
+def plot_model_comparison(scratch,transfer):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    fig, (left,right) = plt.subplots(1, 2, figsize=(9, 3.7), layout='constrained')
+    for name, accuracies in scratch.items():
+        epochs = range(1, len(accuracies)+1)
+        left.plot(epochs, accuracies, marker='o', label=name)
+    left.set(title='CNNs trained from scratch', xlabel='Epoch', ylabel='Test accuracy',
+             xticks=range(1, max(map(len,scratch.values()))+1), ylim=(0,1))
+    left.yaxis.set_major_formatter(PercentFormatter(1))
+    left.legend()
+    labels = ['Frozen','Partially fine-tuned']
+    values = [transfer[label][0] for label in labels]
+    bars = right.barh(labels, values, color='#26749c')
+    right.invert_yaxis()
+    right.bar_label(bars, labels=[f'{value:.1%}' for value in values], padding=4)
+    right.set(title='Pretrained MobileNetV3', xlabel='Test accuracy after one epoch', xlim=(0,1.10))
+    right.set_xticks([0,0.25,0.50,0.75,1])
+    right.xaxis.set_major_formatter(PercentFormatter(1))
+    fig.suptitle('CIFAR-10 model comparison')
+    fig.savefig('cifar10_model_comparison.png', dpi=130)
+    plt.close(fig)
+    print('saved=cifar10_model_comparison.png')
 
 
 def explain(model,x,name):
@@ -118,16 +147,24 @@ def main():
             explain(model,x,'feature_gradcam_demo.png')
         print('plain_and_residual_smoke_test=passed')
         return
+    scratch={}
     for residual in (False,True):
         print('model='+('residual' if residual else 'plain'))
         train,test=loaders(augment=True)
-        fit(SmallCNN(residual),train,test,args.epochs)
+        name='Residual' if residual else 'Plain'
+        scratch[name]=[]
+        fit(SmallCNN(residual),train,test,args.epochs,history=scratch[name])
+    transfer={}
     for mode in ('frozen','partial'):
         print('transfer='+mode)
         train,test=loaders(n=1200,pretrained=True)
-        model=fit(transfer_model(mode),train,test,1)
+        name='Frozen' if mode=='frozen' else 'Partially fine-tuned'
+        transfer[name]=[]
+        model=fit(transfer_model(mode),train,test,1,history=transfer[name])
         x,_=next(iter(test))
         explain(model,x[:1],f'{mode}_feature_gradcam.png')
+    if args.epochs > 0:
+        plot_model_comparison(scratch,transfer)
 
 
 if __name__=='__main__':

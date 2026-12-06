@@ -88,18 +88,45 @@ def train_digits(epochs=3):
     split=int(len(data)*0.8)
     train,test=data[:split],data[split:]
     model=NumpyRNN(13,32,10)
+    losses=[]
+    accuracies=[]
     for epoch in range(epochs):
         loss=np.mean([model.train_one(x,y,lr=0.004) for x,y in train])
         accuracy=np.mean([model.forward(x)[0].argmax()==y for x,y in test])
+        losses.append(loss)
+        accuracies.append(accuracy)
         print(f'epoch={epoch+1},loss={loss:.3f},digit_accuracy={accuracy:.3f}')
     import matplotlib.pyplot as plt
     _,states=model.forward(test[0][0])
-    plt.plot(np.array(states)[1:,:5])
-    plt.xlabel('MFCC frame')
-    plt.ylabel('Hidden activation')
-    plt.tight_layout()
-    plt.savefig('hidden_states.png',dpi=120)
+    fig, ax = plt.subplots(figsize=(7,3.5), layout='constrained')
+    ax.plot(np.array(states)[1:,:5], label=[f'Unit {i}' for i in range(1,6)])
+    ax.set(title='First five RNN hidden units', xlabel='MFCC frame', ylabel='Hidden activation')
+    ax.legend(ncols=5, loc='lower center', fontsize=8)
+    fig.savefig('hidden_states.png',dpi=130)
+    plt.close(fig)
     print('saved=hidden_states.png')
+    if losses:
+        plot_learning_curves(losses,accuracies)
+
+
+def plot_learning_curves(losses,accuracies):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    epochs = range(1,len(losses)+1)
+    fig, (loss_ax,accuracy_ax) = plt.subplots(1,2,figsize=(8,3.4),layout='constrained')
+    loss_ax.plot(epochs,losses,marker='o')
+    loss_ax.set(title='Training loss', ylabel='Mean cross-entropy')
+    accuracy_ax.plot(epochs,accuracies,marker='o',color='#31825d')
+    accuracy_ax.set(title='Test accuracy', ylabel='Correct predictions', ylim=(0,max(0.1,max(accuracies)*1.15)))
+    accuracy_ax.yaxis.set_major_formatter(PercentFormatter(1))
+    for ax in (loss_ax,accuracy_ax):
+        ax.set(xlabel='Epoch', xticks=list(epochs))
+        ax.grid(alpha=0.25)
+    fig.suptitle('Free Spoken Digit Dataset learning curves')
+    fig.savefig('spoken_digit_learning_curves.png',dpi=130)
+    plt.close(fig)
+    print('saved=spoken_digit_learning_curves.png')
 
 
 def main():

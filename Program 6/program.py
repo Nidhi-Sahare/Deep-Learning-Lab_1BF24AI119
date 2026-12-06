@@ -59,7 +59,9 @@ def memory_task(kind,steps=12,epochs=5):
         raw=torch.nn.utils.clip_grad_norm_(model.parameters(),max_norm=1.0)
         opt.step()
     accuracy=(model(x).argmax(1)==y).float().mean().item()
-    print(f'task=memory,kind={kind},accuracy={accuracy:.3f},gradient_norm={raw.item():.4f},time_s={time.perf_counter()-start:.2f}')
+    gradient_norm=raw.item()
+    print(f'task=memory,kind={kind},accuracy={accuracy:.3f},gradient_norm={gradient_norm:.4f},time_s={time.perf_counter()-start:.2f}')
+    return accuracy,gradient_norm
 
 
 def tokenize(text):
@@ -101,7 +103,42 @@ def benchmark(kind,layers,bidir,train,test,epochs=2):
     with torch.no_grad():
         for x,y in DataLoader(test,batch_size=64):
             correct+=(model(x).argmax(1)==y).sum().item()
-    print(f'kind={kind},layers={layers},bidirectional={bidir},accuracy={correct/len(test):.3f},params={sum(p.numel() for p in model.parameters())},time_s={time.perf_counter()-start:.2f}')
+    accuracy=correct/len(test)
+    parameters=sum(p.numel() for p in model.parameters())
+    elapsed=time.perf_counter()-start
+    print(f'kind={kind},layers={layers},bidirectional={bidir},accuracy={accuracy:.3f},params={parameters},time_s={elapsed:.2f}')
+    return accuracy,parameters,elapsed
+
+
+def plot_benchmarks(memory,sentiment):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    fig = plt.figure(figsize=(12,6.5),layout='constrained')
+    memory_panel,sentiment_panel = fig.subfigures(2,1,height_ratios=[1,1.35])
+    memory_panel.suptitle('Memory task')
+    sentiment_panel.suptitle('IMDb sentiment classification')
+    groups = (
+        (memory_panel.subplots(1,2),memory,('Accuracy','Gradient norm'),('.1%','.4f')),
+        (sentiment_panel.subplots(1,3),sentiment,('Test accuracy','Parameters','Elapsed seconds'),('.1%',',d','.2f')),
+    )
+    for axes, results, labels, formats in groups:
+        positions = range(len(results))
+        for index, (ax, label, number_format) in enumerate(zip(axes,labels,formats)):
+            values = [result[index] for result in results.values()]
+            bars = ax.barh(positions,values)
+            ax.set_yticks(positions, list(results) if index==0 else ['']*len(results))
+            ax.invert_yaxis()
+            ax.set_xlabel(label)
+            ax.bar_label(bars,labels=[format(value,number_format) for value in values],padding=3)
+            if index==0:
+                ax.set_xlim(0,1)
+                ax.xaxis.set_major_formatter(PercentFormatter(1))
+            else:
+                ax.set_xlim(0,max(values)*1.3 or 1)
+    fig.savefig('recurrent_model_benchmarks.png',dpi=130)
+    plt.close(fig)
+    print('saved=recurrent_model_benchmarks.png')
 
 
 def main():
@@ -109,8 +146,8 @@ def main():
     p.add_argument('--demo',action='store_true')
     p.add_argument('--epochs',type=int,default=2)
     args=p.parse_args()
-    for kind in ('RNN','LSTM','GRU'):
-        memory_task(kind,epochs=2 if args.demo else 5)
+    memory={kind: memory_task(kind,epochs=2 if args.demo else 5)
+            for kind in ('RNN','LSTM','GRU')}
     if args.demo:
         sample=torch.tensor([[2,3,4,0,0],[3,2,0,0,0]])
         for kind in ('RNN','LSTM','GRU'):
@@ -119,8 +156,13 @@ def main():
             print(f'kind={kind},masked_forward=passed,parameters={sum(p.numel() for p in model.parameters())}')
         return
     train,test=sentiment_data()
-    for kind,layers,bidir in [('RNN',1,False),('LSTM',1,False),('GRU',1,False),('GRU',2,False),('GRU',1,True)]:
-        benchmark(kind,layers,bidir,train,test,args.epochs)
+    configurations = [
+        ('RNN','RNN',1,False), ('LSTM','LSTM',1,False), ('GRU','GRU',1,False),
+        ('GRU (2 layers)','GRU',2,False), ('GRU (bidirectional)','GRU',1,True),
+    ]
+    sentiment = {name: benchmark(kind,layers,bidir,train,test,args.epochs)
+                 for name,kind,layers,bidir in configurations}
+    plot_benchmarks(memory,sentiment)
 
 
 if __name__=='__main__':
