@@ -7,3 +7,5 @@ Shows batch, stochastic and mini-batch gradient descent on a linear toy dataset.
 ## Output
 
 ![Program 1 notebook output](output.png)
+
+![Fashion-MNIST validation accuracy and loss](fashion_mnist_curves.png)

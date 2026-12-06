@@ -9,3 +9,5 @@ Implements a tanh RNN, softmax cross entropy, manual backpropagation through tim
 ![Program 5 notebook output](output.png)
 
 ![RNN hidden activations across MFCC frames](hidden_states.png)
+
+![Spoken digit training loss and test accuracy](spoken_digit_learning_curves.png)

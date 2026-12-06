@@ -7,3 +7,5 @@ Implements valid/padded convolution and max pooling with NumPy, investigates ker
 ## Output
 
 ![Program 2 notebook output](output.png)
+
+![NumPy convolution and pooling outputs with CIFAR-10 test accuracy](cifar10_results.png)
